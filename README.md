@@ -1,6 +1,6 @@
 # SI100B 2026 Spring — RISC-V miniCPU
 
-SI100B EE Part Project by **lzm**, **xzy**, and **yh**.
+SI100B EE Part Project by **lzm**, **zxy**, and **yh**.
 
 实现 13 条 RV32I 子集指令（`add`, `addi`, `sub`, `and`, `andi`, `or`, `ori`, `slt`, `slti`, `lw`, `sw`, `bne`, `jal`）的单周期 RISC-V 处理器（Logisim-evolution）及配套 Python 汇编器。
 
@@ -21,7 +21,7 @@ minicpu/
 │   └── modules/            # 三人独立开发与自测的子电路（避免合并冲突）
 │       ├── alu.circ        # lzm: ALU (+ SrcBMux)
 │       ├── pc.circ         # lzm: PC + PCPlus4Adder + PCTargetAdder + PCMux
-│       ├── regfile.circ    # xzy: 32x32 Register File (+ ResultMux / 访存接口)
+│       ├── regfile.circ    # zxy: 32x32 Register File (+ ResultMux / 访存接口)
 │       └── controller.circ # yh:  Controller + Immediate Extender
 ├── tests/                  # 整机自动化测试脚本（导出并校验 DMEM）
 └── report/                 # LaTeX 报告与答辩 PPT
@@ -34,10 +34,10 @@ minicpu/
 | 成员 | 硬件子电路（`cpu/modules/`） | 软件 / 协作任务 |
 |---|---|---|
 | **lzm** | `alu.circ`（ALU + `SrcBMux`）<br>`pc.circ`（PC、`PC+4`、`PC+ImmExt`、`PCMux`） | 整机 `TOP` 总装联调、自动化测试、文档/答辩统筹 |
-| **xzy** | `regfile.circ`（32×32 Register File，`x0` 恒 0）<br>访存接口与写回通路（`memAddress`/`memWriteData`/`memWriteEnable`/`memByteEnable0~3`/`memReadData`、`ResultMux`） | 边界测试用例设计（`x0` 不可写、负偏移、边界值等） |
+| **zxy** | `regfile.circ`（32×32 Register File，`x0` 恒 0）<br>访存接口与写回通路（`memAddress`/`memWriteData`/`memWriteEnable`/`memByteEnable0~3`/`memReadData`、`ResultMux`） | 边界测试用例设计（`x0` 不可写、负偏移、边界值等） |
 | **yh** | `controller.circ`（Controller + Immediate Extender） | `assembler/assembler.py`（Python 汇编器，20 分） |
 
-> **给 xzy 的重要提示**：在官方模板 `cpu/miniCPU.circ` 中，**IMEM（ROM）和 DMEM（RAM）已经内置在 `testbench` 电路里**，`TOP` 内部不需要自建 RAM/ROM，而是通过 `TOP` 预留的接口 Tunnel 与外部内存交互。`TOP` 内部红框标注 `DON'T TOUCH!` 的接口区请勿改动。
+> **给 zxy 的重要提示**：在官方模板 `cpu/miniCPU.circ` 中，**IMEM（ROM）和 DMEM（RAM）已经内置在 `testbench` 电路里**，`TOP` 内部不需要自建 RAM/ROM，而是通过 `TOP` 预留的接口 Tunnel 与外部内存交互。`TOP` 内部红框标注 `DON'T TOUCH!` 的接口区请勿改动。
 
 ---
 
@@ -59,7 +59,7 @@ minicpu/
   - `011`: Or (`SrcA | SrcB`)
   - `101`: Slt（有符号比较：`SrcA < SrcB ? 1 : 0`）
 
-### 3. Register File（xzy）
+### 3. Register File（zxy）
 - **输入**：`CLK` (1), `RST` (1, 异步), `WE` (1), `A1` (5, `inst[19:15]`), `A2` (5, `inst[24:20]`), `A3` (5, `inst[11:7]`), `WD3` (32)
 - **输出**：`RD1` (32), `RD2` (32)
 - **行为**：组合逻辑读，上升沿写；**`x0` 永远读出 `0` 且忽略写入**。
